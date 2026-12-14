@@ -67,17 +67,24 @@ test('TC-CART-002: Verify removing a product from the cart', async ({ page }) =>
     }).click();
 
     // Open the shopping cart
-    await page.locator('.shopping_cart_link').click();
+await page.locator('.shopping_cart_link').click();
 
-    // Verify the correct product exists
-    await expect(page.locator('.inventory_item_name'))
-        .toHaveText('Sauce Labs Backpack');
+// Verify navigation to the cart page
+await expect(page).toHaveURL(/cart\.html$/);
 
-    // Remove the product
-    await page.getByRole('button', {
-        name: 'Remove',
-        exact: true
-    }).click();
+// Verify one product exists in the cart
+await expect(page.locator('.cart_item'))
+    .toHaveCount(1);
+
+// Verify the correct product exists
+await expect(page.locator('.cart_item .inventory_item_name'))
+    .toHaveText('Sauce Labs Backpack');
+
+// Remove the product
+await page.getByRole('button', {
+    name: 'Remove',
+    exact: true
+}).click();
 
     // Verify the cart is empty
     await expect(page.locator('.cart_item'))

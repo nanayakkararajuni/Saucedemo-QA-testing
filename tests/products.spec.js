@@ -11,6 +11,10 @@ test.beforeEach(async ({ page }) => {
     await page.getByPlaceholder('Password').fill('secret_sauce');
     await page.getByRole('button', { name: 'Login' }).click();
 
+    // Verify product prices are available
+    await expect(page.locator('.inventory_item_price').first())
+        .toBeVisible();
+
 });
 
 test('TC-PROD-001: Verify products are displayed after successful login', async ({ page }) => {
@@ -93,6 +97,8 @@ test('TC-PROD-002: Verify product sorting by price (Low to High)', async ({ page
         .allTextContents();
 
     expect(actualNames.sort()).toEqual(originalNames.sort());
+
+    
 
 });
 
