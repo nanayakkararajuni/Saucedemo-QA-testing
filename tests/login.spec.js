@@ -1,63 +1,60 @@
 
 // @ts-check
 import { test, expect } from '@playwright/test';
+import { LoginPage } from '../Pages/LoginPage.js';
 
+test.describe('Login Module', () => {
 
-test.describe('Login Module', () =>{
+  /**
+ * @type {LoginPage}
+ */
+  let loginPage;
 
   test.beforeEach(async ({ page }) => {
-    await page.goto('https://www.saucedemo.com/');
+
+    loginPage = new LoginPage(page);
+
+    await loginPage.goto();
+
   });
 
-test('TC-LOGIN-001: Verify login with valid credentials', async ({ page }) => {
+  test('TC-LOGIN-001: Verify login with valid credentials', async ({ page }) => {
 
-  
 
-  // Step 2 - Enter username
-  await page.getByPlaceholder('Username').fill('standard_user');
 
-  // Step 3 - Enter password
-  await page.getByPlaceholder('Password').fill('secret_sauce');
+    await loginPage.login('standard_user', 'secret_sauce');
 
-  // Step 4 - Click Login
-  await page.getByRole('button', { name: 'Login' }).click();
+    // Step 5 - Verify successful login
+    await expect(page).toHaveURL('https://www.saucedemo.com/inventory.html');
 
-  // Step 5 - Verify successful login
-  await expect(page).toHaveURL('https://www.saucedemo.com/inventory.html');
+    // Step 6 - Verify Products page is visible
+    await expect(page.getByText('Products', { exact: true })).toBeVisible();
 
-  // Step 6 - Verify Products page is visible
-  await expect(page.getByText('Products', { exact: true })).toBeVisible();
+  });
 
-});
 
 
 
 
+  test('TC-LOGIN-002: Verify login with incorrect password', async ({ page }) => {
 
 
 
 
-test('TC-LOGIN-002: Verify login with incorrect password', async ({ page }) => {
 
- 
+    await loginPage.login('standard_user', 'incorrect123');
 
-  // Step 2 - Enter valid username
-  await page.getByPlaceholder('Username').fill('standard_user');
 
-  // Step 3 - Enter incorrect password
-  await page.getByPlaceholder('Password').fill('incorrect123');
+    // Step 5 - Verify the error message
+    await expect(loginPage.errorMessage)
+      .toContainText('Username and password do not match any user in this service');
 
-  // Step 4 - Click Login
-  await page.getByRole('button', { name: 'Login' }).click();
+    // Step 6 - Verify user remains on the login page
+    await expect(page).toHaveURL('https://www.saucedemo.com/');
 
-  // Step 5 - Verify the error message
-  await expect(page.locator('[data-test="error"]'))
-    .toContainText('Username and password do not match any user in this service');
+  });
 
-  // Step 6 - Verify user remains on the login page
-  await expect(page).toHaveURL('https://www.saucedemo.com/');
 
-});
 
 
 
@@ -65,29 +62,23 @@ test('TC-LOGIN-002: Verify login with incorrect password', async ({ page }) => {
 
 
 
+  test('TC-LOGIN-003: Verify login with empty username', async ({ page }) => {
 
 
-test('TC-LOGIN-003: Verify login with empty username', async ({ page }) => {
 
-  
 
-  // Step 2 - Leave username empty
-  await page.getByPlaceholder('Username').fill('');
 
-  // Step 3 - Enter valid password
-  await page.getByPlaceholder('Password').fill('secret_sauce');
+    await loginPage.login('', 'secret_sauce');
 
-  // Step 4 - Click Login
-  await page.getByRole('button', { name: 'Login' }).click();
+    // Step 5 - Verify the error message
+    await expect(loginPage.errorMessage)
+      .toContainText('Username is required');
 
-  // Step 5 - Verify the error message
-  await expect(page.locator('[data-test="error"]'))
-    .toContainText('Username is required');
+    // Step 6 - Verify user remains on the login page
+    await expect(page).toHaveURL('https://www.saucedemo.com/');
 
-  // Step 6 - Verify user remains on the login page
-  await expect(page).toHaveURL('https://www.saucedemo.com/');
+  });
 
-});
 
 
 
@@ -95,55 +86,39 @@ test('TC-LOGIN-003: Verify login with empty username', async ({ page }) => {
 
 
 
+  test('TC-LOGIN-004: Verify login with empty password', async ({ page }) => {
 
-test('TC-LOGIN-004: Verify login with empty password', async ({ page }) => {
 
- 
 
-  // Step 2 - Enter valid username
-  await page.getByPlaceholder('Username').fill('standard_user');
+    await loginPage.login('standard_user', '');
 
-  // Step 3 - Leave password empty
-  await page.getByPlaceholder('Password').fill('');
+    // Step 5 - Verify the error message
+    await expect(loginPage.errorMessage)
+      .toContainText('Password is required');
 
-  // Step 4 - Click Login
-  await page.getByRole('button', { name: 'Login' }).click();
+    // Step 6 - Verify user remains on the login page
+    await expect(page).toHaveURL('https://www.saucedemo.com/');
 
-  // Step 5 - Verify the error message
-  await expect(page.locator('[data-test="error"]'))
-    .toContainText('Password is required');
+  });
 
-  // Step 6 - Verify user remains on the login page
-  await expect(page).toHaveURL('https://www.saucedemo.com/');
 
-});
 
 
 
 
 
 
+  test('TC-LOGIN-005: Verify login with a locked-out user', async ({ page }) => {
 
+    await loginPage.login('locked_out_user', 'secret_sauce');
 
-test('TC-LOGIN-005: Verify login with a locked-out user', async ({ page }) => {
 
-  
+    // Step 5 - Verify the error message
+    await expect(loginPage.errorMessage)
+      .toContainText('Sorry, this user has been locked out.');
 
-  // Step 2 - Enter locked-out username
-  await page.getByPlaceholder('Username').fill('locked_out_user');
+    // Step 6 - Verify user remains on the login page
+    await expect(page).toHaveURL('https://www.saucedemo.com/');
 
-  // Step 3 - Enter valid password
-  await page.getByPlaceholder('Password').fill('secret_sauce');
-
-  // Step 4 - Click Login
-  await page.getByRole('button', { name: 'Login' }).click();
-
-  // Step 5 - Verify the error message
-  await expect(page.locator('[data-test="error"]'))
-    .toContainText('Sorry, this user has been locked out.');
-
-  // Step 6 - Verify user remains on the login page
-  await expect(page).toHaveURL('https://www.saucedemo.com/');
-
-})
+  })
 });
