@@ -2,17 +2,24 @@
 
 
 import { test, expect } from '@playwright/test';
+import { LoginPage } from '../Pages/LoginPage.js';
+import { ProductPage } from '../Pages/ProductPage.js';
+
+let loginPage;
+let productPage;
 
 test.beforeEach(async ({ page }) => {
 
-    await page.goto('https://www.saucedemo.com/');
+  
+  productPage = new ProductPage(page);
+  loginPage = new LoginPage(page);
 
-    await page.getByPlaceholder('Username').fill('standard_user');
-    await page.getByPlaceholder('Password').fill('secret_sauce');
-    await page.getByRole('button', { name: 'Login' }).click();
+
+    await loginPage.goto();
+await loginPage.login('standard_user', 'secret_sauce');
 
     // Verify product prices are available
-    await expect(page.locator('.inventory_item_price').first())
+    await expect(productPage.productPrices.first())
         .toBeVisible();
 
 });
@@ -23,10 +30,10 @@ test('TC-PROD-001: Verify products are displayed after successful login', async 
     await expect(page).toHaveURL(/inventory.html$/);
 
     // Verify product listing is visible
-    await expect(page.locator('.inventory_list')).toBeVisible();
+    await expect(productPage.productList).toBeVisible();
 
     // Locate all products
-    const products = page.locator('.inventory_item');
+    const products =productPage.products;
 
     // Verify products are available
     const productCount = await products.count();
@@ -37,13 +44,13 @@ test('TC-PROD-001: Verify products are displayed after successful login', async 
 
         const product = products.nth(i);
 
-        await expect(product.locator('.inventory_item_name')).toBeVisible();
+        await expect(product.locator(productPage.productNames)).toBeVisible();
 
-        await expect(product.locator('.inventory_item_desc')).toBeVisible();
+        await expect(product.locator(productPage.productDescriptions)).toBeVisible();
 
-        await expect(product.locator('.inventory_item_price')).toBeVisible();
+        await expect(product.locator(productPage.productPrices)).toBeVisible();
 
-        await expect(product.locator('img')).toBeVisible();
+        await expect(product.locator(productPage.image)).toBeVisible();
 
         await expect(product.getByRole('button', { name: 'Add to cart' })).toBeVisible();
 
@@ -54,111 +61,70 @@ test('TC-PROD-001: Verify products are displayed after successful login', async 
 
 
 
-test('TC-PROD-002: Verify product sorting by price (Low to High)', async ({ page }) => {
+
+test('TC-PROD-002: Verify product sorting by price (Low to High)', async () => {
 
     // Get product names and prices before sorting
-    const originalNames = await page
-        .locator('.inventory_item_name')
-        .allTextContents();
-
-    const originalPriceTexts = await page
-        .locator('.inventory_item_price')
-        .allTextContents();
-
-    const originalPrices = originalPriceTexts.map(price =>
-        Number(price.replace('$', ''))
-    );
+    const originalNames = await productPage.getProductNames();
+    const originalPrices = await productPage.getProductPrices();
 
     expect(originalPrices.length).toBeGreaterThan(0);
 
     // Select Price (low to high)
-    await page.locator('.product_sort_container')
-        .selectOption('lohi');
+    await productPage.sortProducts('lohi');
 
-    // Get product prices after sorting
-    const priceTexts = await page
-        .locator('.inventory_item_price')
-        .allTextContents();
-
-    const actualPrices = priceTexts.map(price =>
-        Number(price.replace('$', ''))
-    );
+    // Verify selected option
+    await expect(productPage.sortDropdown).toHaveValue('lohi');
 
     // Create the expected sorted array
     const expectedPrices = [...originalPrices]
         .sort((a, b) => a - b);
 
     // Verify ascending price order
-    expect(actualPrices).toEqual(expectedPrices);
+    await expect.poll(() => productPage.getProductPrices())
+        .toEqual(expectedPrices);
 
     // Verify no products are missing or duplicated
-    const actualNames = await page
-        .locator('.inventory_item_name')
-        .allTextContents();
+    const actualNames = await productPage.getProductNames();
 
     expect(actualNames.sort()).toEqual(originalNames.sort());
-
-    
 
 });
 
 
 
 
-test('TC-PROD-003: Verify product sorting by price (High to Low)', async ({ page }) => {
+test('TC-PROD-003: Verify product sorting by price (High to Low)', async () => {
 
     // Get product names and prices before sorting
-    const originalNames = await page
-        .locator('.inventory_item_name')
-        .allTextContents();
-
-    const originalPriceTexts = await page
-        .locator('.inventory_item_price')
-        .allTextContents();
-
-    // Convert price strings into numbers
-    const originalPrices = originalPriceTexts.map(price =>
-        Number(price.replace('$', ''))
-    );
+    const originalNames = await productPage.getProductNames();
+    const originalPrices = await productPage.getProductPrices();
 
     // Verify products are available
     expect(originalPrices.length).toBeGreaterThan(0);
 
-    // Locate the sorting dropdown
-    const dropdown = page.locator('.product_sort_container');
-
     // Select Price (high to low)
-    await dropdown.selectOption('hilo');
+    await productPage.sortProducts('hilo');
 
     // Verify the selected dropdown option
-    await expect(dropdown).toHaveValue('hilo');
+    await expect(productPage.sortDropdown).toHaveValue('hilo');
 
-    // Get product prices after sorting
-    const priceTexts = await page
-        .locator('.inventory_item_price')
-        .allTextContents();
-
-    // Convert actual price strings into numbers
-    const actualPrices = priceTexts.map(price =>
-        Number(price.replace('$', ''))
-    );
-
-    // Create the expected sorted array (descending order)
+    // Create the expected descending price array
     const expectedPrices = [...originalPrices]
         .sort((a, b) => b - a);
 
     // Verify descending price order
-    expect(actualPrices).toEqual(expectedPrices);
+    await expect.poll(() => productPage.getProductPrices())
+        .toEqual(expectedPrices);
 
     // Get product names after sorting
-    const actualNames = await page
-        .locator('.inventory_item_name')
-        .allTextContents();
+    const actualNames = await productPage.getProductNames();
 
     // Verify no products are missing or duplicated
     expect(actualNames.sort()).toEqual(originalNames.sort());
 
 });
+
 
 
 
@@ -166,52 +132,51 @@ test('TC-PROD-003: Verify product sorting by price (High to Low)', async ({ page
 test('TC-PROD-004: Verify product details open correctly', async ({ page }) => {
 
     // Locate Sauce Labs Backpack
-    const product = page.locator('.inventory_item')
-        .filter({ hasText: 'Sauce Labs Backpack' });
+      const product = productPage.getProduct('Sauce Labs Backpack');
 
     await expect(product).toHaveCount(1);
     await expect(product).toBeVisible();
 
     // Store original product name
-    const originalName = await product
-        .locator('.inventory_item_name')
-        .textContent();
+   const originalName = await product
+    .locator(productPage.productNames)
+    .textContent();
 
     // Store original product description
     const originalDescription = await product
-        .locator('.inventory_item_desc')
+        .locator(productPage.productDescriptions)
         .textContent();
 
     // Store original product price
-    const originalPrice = await product
-        .locator('.inventory_item_price')
-        .textContent();
+  const originalPrice = await product
+    .locator(productPage.productPrices)
+    .textContent();
 
     // Store original product image source
     const originalImage = await product
-        .locator('img')
+        .locator(productPage.image)
         .getAttribute('src');
 
     // Click the product name
-    await product.locator('.inventory_item_name').click();
+    await product.locator(productPage.productNames).click()
 
     // Verify navigation to product details page
     await expect(page).toHaveURL(/inventory-item\.html/);
 
     // Verify product name
-    await expect(page.locator('.inventory_details_name'))
+    await expect(productPage.detailsName)
         .toHaveText(originalName);
 
     // Verify product description
-    await expect(page.locator('.inventory_details_desc'))
+    await expect(productPage.detailsDescription)
         .toHaveText(originalDescription);
 
     // Verify product price
-    await expect(page.locator('.inventory_details_price'))
-        .toHaveText(originalPrice);
+    await expect(productPage.detailsPrice)
+        .toHaveText(originalPrice)
 
     // Verify product image
-    const detailsImage = page.locator('.inventory_details_img');
+    const detailsImage = productPage.detailsImage;
 
     await expect(detailsImage).toBeVisible();
 

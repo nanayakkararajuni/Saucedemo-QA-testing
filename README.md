@@ -1,120 +1,341 @@
+
 # SauceDemo — QA Testing Portfolio
 
 ## 1. Project Overview
 
 This project is a Software Quality Assurance (QA) portfolio based on the SauceDemo (Swag Labs) e-commerce web application.
 
-The purpose of this project is to gain practical experience in manual software testing, test case design, test execution, defect reporting, and basic test automation.
+The project demonstrates practical experience in manual software testing, test case design, test execution, defect reporting, browser automation, cross-browser testing, regression testing, and automation framework development using the Page Object Model (POM).
 
 **Application Under Test:** https://www.saucedemo.com/
 
-**Project Type:** Manual Testing and Planned Automation Testing
+**Project Type:** Manual and Automated Software Testing
 
-**Current Status:** In Progress
+**Automation Framework:** Playwright with JavaScript
+
+**Design Pattern:** Page Object Model (POM)
+
+**Current Status:** In Progress — POM Implementation Completed
 
 ## 2. Project Objectives
 
-The main objectives of this project are:
-
-- Understand and analyze the application's functionality.
+- Understand and analyze application functionality.
 - Design clear and effective test scenarios and test cases.
 - Perform positive and negative functional testing.
 - Compare actual results with expected results.
 - Identify and document reproducible software defects.
 - Prepare professional test execution reports.
-- Automate selected test scenarios using Playwright and TypeScript.
+- Automate functional test scenarios using Playwright and JavaScript.
+- Verify application behavior across multiple browser engines.
+- Perform regression testing after framework improvements.
+- Develop a maintainable and reusable automation framework using POM.
 
 ## 3. Test Scope
 
 ### Features Included in Testing
 
-1. **Login Functionality**
-   - Login with valid credentials
-   - Login with invalid credentials
-   - Login with empty fields
-   - Login with a locked-out test account
+#### Login Functionality
 
-2. **Product Listing**
-   - Verify product information
-   - Verify product visibility
-   - Verify product sorting functionality
+- Login with valid credentials.
+- Login with invalid credentials.
+- Login with an empty username.
+- Login with an empty password.
+- Login with a locked-out test account.
 
-3. **Shopping Cart**
-   - Add products to the cart
-   - Remove products from the cart
-   - Verify selected products and quantities
+#### Product Listing
 
-4. **Checkout Process**
-   - Verify required-field validation
-   - Complete a valid checkout
-   - Verify order confirmation
+- Verify product visibility and information.
+- Verify product sorting by price from low to high.
+- Verify product sorting by price from high to low.
+- Verify product details page.
 
-5. **Navigation and Logout**
-   - Verify navigation between pages
-   - Verify logout functionality
+#### Shopping Cart
+
+- Add a product to the cart.
+- Remove a product from the cart.
+- Add multiple different products.
+- Verify cart badge, product count and selected products.
+
+#### Checkout Process
+
+- Complete checkout with valid customer information.
+- Verify empty first name validation.
+- Verify empty postal code validation.
+- Verify product quantity and order information.
+- Verify subtotal, tax and total price calculation.
+- Verify successful order confirmation.
+
+#### Navigation and Logout
+
+- Verify navigation between application pages.
+- Verify logout functionality as part of the manual testing scope.
 
 ### Features Excluded from Testing
 
-- Real payment processing
-- Advanced performance and load testing
-- Penetration testing
-- Backend database testing
+- Real payment processing.
+- Advanced performance and load testing.
+- Penetration testing.
+- Backend database testing.
 
 ## 4. Testing Approach
 
-The project will use the following testing techniques:
+The project applies the following testing techniques:
 
 - Manual functional testing
 - Positive testing
 - Negative testing
 - Exploratory testing
-- Regression testing of selected functionality
+- End-to-end testing
+- Automated functional testing
+- Cross-browser testing
+- Regression testing
 
-Test cases will include preconditions, test steps, expected results, actual results, and execution status.
+Test cases include preconditions, test steps, expected results, actual results and execution status.
 
-Confirmed defects will be documented with steps to reproduce and supporting evidence where available.
+Confirmed defects are documented with reproduction steps and supporting evidence where available.
 
 ## 5. Tools and Technologies
 
-- **GitHub:** Version control and portfolio documentation
-- **Web Browser:** Manual test execution
-- **Markdown:** Test documentation
-- **Playwright:** Planned browser automation
-- **TypeScript:** Planned automation scripting
+| Tool / Technology | Purpose |
+|---|---|
+| Playwright | Browser automation |
+| JavaScript | Automation scripting |
+| Node.js | JavaScript runtime |
+| npm | Dependency management |
+| Git | Version control |
+| GitHub | Source code management and portfolio documentation |
+| Visual Studio Code | Code development |
+| Markdown | Technical documentation and test reports |
+| Chromium | Browser testing |
+| Firefox | Browser testing |
+| WebKit | Browser testing |
+| Page Object Model | Automation framework design pattern |
 
-## 6. Project Deliverables
+## 6. Automation Test Coverage
 
-The repository will contain:
+A total of 15 unique automated test cases have been implemented across four functional modules.
 
-- Test plan
-- Manual test scenarios and test cases
-- Test execution results
-- Defect reports for any confirmed issues
-- Supporting screenshots
-- Test execution summary
-- Playwright automation tests (planned)
+| Module | Automated Test Cases |
+|---|---:|
+| Login | 5 |
+| Products | 4 |
+| Shopping Cart | 3 |
+| Checkout | 3 |
+| **Total** | **15** |
 
-## 7. Repository Structure
+## 7. Page Object Model Architecture
 
-- `manual-testing/test-cases/` — Manual test cases and scenarios
-- `manual-testing/bug-reports/` — Documented defects
-- `manual-testing/evidence/` — Screenshots and supporting evidence
-- `README.md` — Project overview and documentation
+The automation framework uses the Page Object Model design pattern to separate page interactions and locators from test logic and assertions.
 
-Automation files will be added as the project progresses.
+| Page Object | Responsibility |
+|---|---|
+| LoginPage.js | Authentication and login operations |
+| ProductPage.js | Product interactions, sorting and cart navigation |
+| CartPage.js | Cart item interactions and checkout navigation |
+| CheckoutPage.js | Customer information, price extraction and order completion |
 
-## 8. Project Progress
+### Benefits of POM Implementation
 
-**Completed:**
-- Created the GitHub repository
-- Organized the manual testing folders
+- Centralized element locators.
+- Reduced code duplication.
+- Reusable and parameterized methods.
+- Improved test readability.
+- Improved framework maintainability.
+- Separation of concerns.
+- Preservation of existing test coverage.
 
-**Next Activities:**
-- Prepare the test plan
-- Design and execute manual test cases
-- Document test results
-- Develop basic automated tests
+## 8. Cross-Browser Regression Results
+
+The complete automation suite was executed across Chromium, Firefox and WebKit following the POM refactoring.
+
+**Execution Date:** December 24, 2026
+
+| Module | Chromium | Firefox | WebKit | Total Passed |
+|---|---:|---:|---:|---:|
+| Login | 5 | 5 | 5 | 15 |
+| Products | 4 | 4 | 4 | 12 |
+| Shopping Cart | 3 | 3 | 3 | 9 |
+| Checkout | 3 | 3 | 3 | 9 |
+| **Total** | **15** | **15** | **15** | **45** |
+
+### Execution Summary
+
+| Metric | Result |
+|---|---:|
+| Unique test cases | 15 |
+| Total test executions | 45 |
+| Passed | 45 |
+| Failed | 0 |
+| Flaky | 0 |
+| Skipped | 0 |
+| Pass rate | 100% |
+| Execution duration | 2.8 minutes |
+
+All 45 test executions passed successfully after the Page Object Model refactoring.
+
+### Regression Testing Evidence
+
+![Full POM Regression Results](Automation-testing/automation-evidence/POM/Full-POM-Regression-Results.png)
+
+## 9. Repository Structure
+
+```text
+saucedemo-qa-portfolio/
+│
+├── manual-testing/
+│   ├── test-cases/
+│   ├── bug-reports/
+│   └── evidence/
+│
+├── Automation-testing/
+│   ├── automation-evidence/
+│   │   ├── Cross-browser/
+│   │   └── POM/
+│   ├── cross-browser-test-execution-report.md
+│   └── pom-implementation-report.md
+│
+├── Pages/
+│   ├── LoginPage.js
+│   ├── ProductPage.js
+│   ├── CartPage.js
+│   └── CheckoutPage.js
+│
+├── tests/
+│   ├── login.spec.js
+│   ├── products.spec.js
+│   ├── cart.spec.js
+│   └── checkout.spec.js
+│
+├── playwright.config.js
+├── package.json
+├── package-lock.json
+├── .gitignore
+└── README.md
+```
+
+## 10. Installation and Test Execution
+
+### Prerequisites
+
+- Node.js
+- npm
+- Git
+
+### Install Dependencies
+
+```bash
+npm install
+```
+
+### Install Playwright Browsers
+
+```bash
+npx playwright install
+```
+
+### Execute All Automated Tests
+
+```bash
+npx playwright test
+```
+
+### Execute Full Regression Suite Sequentially
+
+```bash
+npx playwright test --workers=1
+```
+
+### Execute Tests in Chromium
+
+```bash
+npx playwright test --project=chromium
+```
+
+### Execute Tests in Firefox
+
+```bash
+npx playwright test --project=firefox
+```
+
+### Execute Tests in WebKit
+
+```bash
+npx playwright test --project=webkit
+```
+
+### Execute Tests in Headed Mode
+
+```bash
+npx playwright test --headed
+```
+
+### Execute an Individual Test Module
+
+```bash
+npx playwright test login.spec.js
+```
+
+### View HTML Test Report
+
+```bash
+npx playwright show-report
+```
+
+## 11. Project Documentation
+
+- [Cross-Browser Test Execution Report](Automation-testing/cross-browser-test-execution-report.md)
+- [Page Object Model Implementation Report](Automation-testing/pom-implementation-report.md)
+
+The repository also contains manual test cases, defect reports and supporting testing evidence.
+
+## 12. Project Progress
+
+### Completed
+
+- [x] Project setup and repository organization
+- [x] Manual testing activities
+- [x] Test scenario and test case design
+- [x] Test execution and documentation
+- [x] Defect reporting practice
+- [x] Playwright automation framework setup
+- [x] Login module automation
+- [x] Product module automation
+- [x] Shopping cart module automation
+- [x] Checkout module automation
+- [x] Cross-browser testing
+- [x] Regression testing
+- [x] Page Object Model implementation
+- [x] Full POM regression testing — 45/45 passed
+- [x] POM implementation documentation
+
+### Upcoming Improvements
+
+- [ ] Data-Driven Testing (DDT)
+- [ ] External test data management
+- [ ] Custom Playwright fixtures
+- [ ] Advanced Playwright configuration
+- [ ] Smoke and regression test organization
+- [ ] CI/CD integration using GitHub Actions
+- [ ] Final portfolio documentation
+
+## 13. Skills Demonstrated
+
+- Manual Software Testing
+- Test Scenario and Test Case Design
+- Functional Testing
+- Positive and Negative Testing
+- Defect Reporting
+- End-to-End Testing
+- Playwright Automation
+- JavaScript Programming
+- Page Object Model
+- Cross-Browser Testing
+- Regression Testing
+- Root Cause Analysis
+- Git and GitHub
+- Technical Documentation
 
 ---
 
 *This project is developed for learning and demonstrating practical Software Quality Assurance skills for QA internship opportunities.*
+

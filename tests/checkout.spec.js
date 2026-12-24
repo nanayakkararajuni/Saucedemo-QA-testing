@@ -1,32 +1,41 @@
+
 import { test, expect } from '@playwright/test';
+import { LoginPage } from '../Pages/LoginPage.js';
+import { ProductPage } from '../Pages/ProductPage.js';
+import { CartPage } from '../Pages/CartPage.js';
+import { CheckoutPage } from '../Pages/CheckOutPage.js';
+
+let loginPage;
+let productPage;
+let cartPage;
+let checkoutPage;
+
 
 test.beforeEach(async ({ page }) => {
 
+    // Initialize page objects
+    loginPage = new LoginPage(page);
+    productPage = new ProductPage(page);
+    cartPage = new CartPage(page);
+    checkoutPage = new CheckoutPage(page);
+
     // Open the website
-    await page.goto('https://www.saucedemo.com/');
+    await loginPage.goto();
 
     // Login
-    await page.getByPlaceholder('Username')
-        .fill('standard_user');
+    await loginPage.login('standard_user', 'secret_sauce');
 
-    await page.getByPlaceholder('Password')
-        .fill('secret_sauce');
+    // Verify successful login
+    await expect(page).toHaveURL(/inventory\.html$/);
 
-    await page.getByRole('button', {
-        name: 'Login'
-    }).click();
-
-    // Locate the Backpack
-    const product = page.locator('.inventory_item')
-        .filter({ hasText: 'Sauce Labs Backpack' });
-
-    // Add product to cart
-    await product.getByRole('button', {
-        name: 'Add to cart'
-    }).click();
+    // Add Backpack to cart
+    await productPage.addProductToCart('Sauce Labs Backpack');
 
     // Open shopping cart
-    await page.locator('.shopping_cart_link').click();
+    await productPage.shoppingCart.click();
+
+    // Verify navigation to cart page
+    await expect(page).toHaveURL(/cart\.html$/);
 
 });
 
@@ -34,159 +43,101 @@ test.beforeEach(async ({ page }) => {
 test('TC-CHK-001: Verify successful checkout with valid customer information', async ({ page }) => {
 
     // Open checkout page
-    await page.getByRole('button', {
-        name: 'Checkout',
-        exact: true
-    }).click();
+    await cartPage.checkoutButton.click();
 
     // Verify checkout page opens
-    await expect(page)
-        .toHaveURL(/checkout-step-one\.html$/);
+    await expect(page).toHaveURL(/checkout-step-one\.html$/);
 
     // Fill customer information
-    await page.getByPlaceholder('First Name')
-        .fill('Raj');
-
-    await page.getByPlaceholder('Last Name')
-        .fill('Silva');
-
-    await page.getByPlaceholder('Zip/Postal Code')
-        .fill('10100');
+    await checkoutPage.fillCustomerInformation(
+        'Raj', 'Silva', '10100'
+    );
 
     // Verify entered information
-    await expect(page.getByPlaceholder('First Name'))
+    await expect(checkoutPage.firstNameInput)
         .toHaveValue('Raj');
 
-    await expect(page.getByPlaceholder('Last Name'))
+    await expect(checkoutPage.lastNameInput)
         .toHaveValue('Silva');
 
-    await expect(page.getByPlaceholder('Zip/Postal Code'))
+    await expect(checkoutPage.postalCodeInput)
         .toHaveValue('10100');
 
+    // Click Continue
+    await checkoutPage.continueButton.click();
 
-// Click Continue
-await page.getByRole('button', {
-    name: 'Continue',
-    exact: true
-}).click();
+    // Verify checkout overview page
+    await expect(page).toHaveURL(/checkout-step-two\.html$/);
 
-// Verify checkout overview page
-await expect(page)
-    .toHaveURL(/checkout-step-two\.html$/);
+    // Verify the correct product
+    await expect(checkoutPage.productName)
+        .toHaveText('Sauce Labs Backpack');
 
-// Verify the correct product
-await expect(page.locator('.inventory_item_name'))
-    .toHaveText('Sauce Labs Backpack');
+    // Verify product quantity
+    await expect(checkoutPage.productQuantity)
+        .toHaveText('1');
 
-// Verify product quantity
-await expect(page.locator('.cart_quantity'))
-    .toHaveText('1');
+    // Extract price information
+    const subtotal = await checkoutPage.getSubtotal();
 
+    const tax = await checkoutPage.getTax();
 
+    const actualTotal = await checkoutPage.getTotal();
 
-// Extract price information
-const subtotalText = await page
-    .locator('.summary_subtotal_label')
-    .textContent();
+    // Calculate expected total
+    const expectedTotal = subtotal + tax;
 
-const taxText = await page
-    .locator('.summary_tax_label')
-    .textContent();
+    // Verify price calculation
+    expect(actualTotal).toBeCloseTo(expectedTotal, 2);
 
-const totalText = await page
-    .locator('.summary_total_label')
-    .textContent();
+    // Print results
+    console.log('Subtotal:', subtotal);
+    console.log('Tax:', tax);
+    console.log('Expected total:', expectedTotal);
+    console.log('Actual total:', actualTotal);
 
-// Convert strings into numbers
-const subtotal = Number(
-    subtotalText.replace('Item total: $', '')
-);
+    // Click Finish
+    await checkoutPage.finishButton.click();
 
-const tax = Number(
-    taxText.replace('Tax: $', '')
-);
+    // Verify checkout completion page
+    await expect(page).toHaveURL(/checkout-complete\.html$/);
 
-const actualTotal = Number(
-    totalText.replace('Total: $', '')
-);
+    // Verify successful order confirmation
+    await expect(checkoutPage.confirmationMessage)
+        .toHaveText('Thank you for your order!');
 
-// Calculate expected total
-const expectedTotal = subtotal + tax;
+    // Verify shopping cart is cleared
+    await expect(productPage.cartBadge).toBeHidden();
 
-// Verify price calculation
-expect(actualTotal).toBeCloseTo(expectedTotal, 2);
-
-// Print results
-console.log('Subtotal:', subtotal);
-console.log('Tax:', tax);
-console.log('Expected total:', expectedTotal);
-console.log('Actual total:', actualTotal);
-
-
-
-// Click Finish
-await page.getByRole('button', {
-    name: 'Finish',
-    exact: true
-}).click();
-
-// Verify checkout completion page
-await expect(page)
-    .toHaveURL(/checkout-complete\.html$/);
-
-// Verify successful order confirmation
-await expect(page.locator('.complete-header'))
-    .toHaveText('Thank you for your order!');
-
-// Verify shopping cart is cleared
-await expect(page.locator('.shopping_cart_badge'))
-    .toBeHidden();
-
-
-    
 });
-
 
 
 test('TC-CHK-002: Verify checkout with empty first name', async ({ page }) => {
 
     // Open checkout page
-    await page.getByRole('button', {
-        name: 'Checkout',
-        exact: true
-    }).click();
+    await cartPage.checkoutButton.click();
+
+    // Verify checkout information page opens
+    await expect(page).toHaveURL(/checkout-step-one\.html$/);
 
     // Leave first name empty
-    await page.getByPlaceholder('First Name')
-        .fill('');
-
-    // Enter valid last name
-    await page.getByPlaceholder('Last Name')
-        .fill('Silva');
-
-    // Enter valid postal code
-    await page.getByPlaceholder('Zip/Postal Code')
-        .fill('10100');
+    await checkoutPage.fillCustomerInformation(
+        '', 'Silva', '10100'
+    );
 
     // Click Continue
-    await page.getByRole('button', {
-        name: 'Continue',
-        exact: true
-    }).click();
-
-    // Locate error message
-    const errorMessage = page.locator('[data-test="error"]');
+    await checkoutPage.continueButton.click();
 
     // Verify error message is visible
-    await expect(errorMessage).toBeVisible();
+    await expect(checkoutPage.errorMessage)
+        .toBeVisible();
 
     // Verify correct error message
-    await expect(errorMessage)
+    await expect(checkoutPage.errorMessage)
         .toHaveText('Error: First Name is required');
 
     // Verify checkout has not continued
-    await expect(page)
-        .toHaveURL(/checkout-step-one\.html$/);
+    await expect(page).toHaveURL(/checkout-step-one\.html$/);
 
 });
 
@@ -194,45 +145,28 @@ test('TC-CHK-002: Verify checkout with empty first name', async ({ page }) => {
 test('TC-CHK-003: Verify checkout with empty postal code', async ({ page }) => {
 
     // Open checkout page
-    await page.getByRole('button', {
-        name: 'Checkout',
-        exact: true
-    }).click();
+    await cartPage.checkoutButton.click();
 
     // Verify checkout information page opens
-    await expect(page)
-        .toHaveURL(/checkout-step-one\.html$/);
-
-    // Enter valid first name
-    await page.getByPlaceholder('First Name')
-        .fill('Raj');
-
-    // Enter valid last name
-    await page.getByPlaceholder('Last Name')
-        .fill('Silva');
+    await expect(page).toHaveURL(/checkout-step-one\.html$/);
 
     // Leave postal code empty
-    await page.getByPlaceholder('Zip/Postal Code')
-        .fill('');
+    await checkoutPage.fillCustomerInformation(
+        'Raj', 'Silva', ''
+    );
 
     // Click Continue
-    await page.getByRole('button', {
-        name: 'Continue',
-        exact: true
-    }).click();
-
-    // Locate error message
-    const errorMessage = page.locator('[data-test="error"]');
+    await checkoutPage.continueButton.click();
 
     // Verify error message is visible
-    await expect(errorMessage).toBeVisible();
+    await expect(checkoutPage.errorMessage)
+        .toBeVisible();
 
     // Verify correct error message
-    await expect(errorMessage)
+    await expect(checkoutPage.errorMessage)
         .toHaveText('Error: Postal Code is required');
 
     // Verify checkout has not continued
-    await expect(page)
-        .toHaveURL(/checkout-step-one\.html$/);
+    await expect(page).toHaveURL(/checkout-step-one\.html$/);
 
 });
