@@ -7,6 +7,10 @@ This project is a Software Quality Assurance (QA) portfolio based on the SauceDe
 
 The project demonstrates practical experience in manual software testing, test case design, test execution, defect reporting, browser automation, cross-browser testing, regression testing, and automation framework development using the Page Object Model (POM).
 
+**Current Status:** In Progress — POM and DDT Implementation Completed
+
+**Testing Approach:** Data-Driven Testing (DDT)
+
 **Application Under Test:** https://www.saucedemo.com/
 
 **Project Type:** Manual and Automated Software Testing
@@ -157,6 +161,44 @@ The complete automation suite was executed across Chromium, Firefox and WebKit f
 | Shopping Cart | 3 | 3 | 3 | 9 |
 | Checkout | 3 | 3 | 3 | 9 |
 | **Total** | **15** | **15** | **15** | **45** |
+
+
+## Data-Driven Testing (DDT)
+
+The automation framework implements Data-Driven Testing
+using external JSON files to separate test data from
+test scripts and reduce code duplication.
+
+### Implemented Datasets
+
+| Data File | Responsibility |
+|---|---|
+| login-data.json | Login credentials and expected error messages |
+| checkout-data.json | Customer information and expected checkout results |
+
+### Implementation
+
+- External JSON test data files.
+- Parameterized tests using for...of loops.
+- Reusable positive and negative test scenarios.
+- Integration with existing Page Object Model methods.
+- Preservation of original test IDs and assertions.
+
+### Benefits
+
+- Reduced code duplication.
+- Improved test data management.
+- Improved automation framework maintainability.
+- Easier addition of new test datasets.
+- Independent execution and reporting of each test case.
+
+### Regression Results
+
+All 45 cross-browser test executions passed successfully
+following the Data-Driven Testing implementation.
+
+![Full DDT Regression Results](Automation-testing/automation-evidence/DDT/Full-DDT-Regression-Results.png)
+
 
 ### Execution Summary
 

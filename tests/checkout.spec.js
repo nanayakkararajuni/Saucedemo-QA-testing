@@ -1,15 +1,24 @@
 
 import { test, expect } from '@playwright/test';
+
 import { LoginPage } from '../Pages/LoginPage.js';
 import { ProductPage } from '../Pages/ProductPage.js';
 import { CartPage } from '../Pages/CartPage.js';
-import { CheckoutPage } from '../Pages/CheckOutPage.js';
+import { CheckoutPage } from '../Pages/CheckoutPage.js';
+
+import loginData from '../test-data/login-data.json';
+import checkoutData from '../test-data/checkout-data.json';
+
 
 let loginPage;
 let productPage;
 let cartPage;
 let checkoutPage;
 
+const validData = checkoutData.validCheckout;
+
+
+// Common setup
 
 test.beforeEach(async ({ page }) => {
 
@@ -19,63 +28,73 @@ test.beforeEach(async ({ page }) => {
     cartPage = new CartPage(page);
     checkoutPage = new CheckoutPage(page);
 
-    // Open the website
+    // Open website
     await loginPage.goto();
 
-    // Login
-    await loginPage.login('standard_user', 'secret_sauce');
+    // Login using external test data
+    await loginPage.login(
+        loginData.validLogin.username,
+        loginData.validLogin.password
+    );
 
-    // Verify successful login
-    await expect(page).toHaveURL(/inventory\.html$/);
+    await expect(page)
+        .toHaveURL(/inventory\.html$/);
 
-    // Add Backpack to cart
-    await productPage.addProductToCart('Sauce Labs Backpack');
+    // Add product to cart
+    await productPage.addProductToCart(
+        validData.productName
+    );
 
     // Open shopping cart
     await productPage.shoppingCart.click();
 
-    // Verify navigation to cart page
-    await expect(page).toHaveURL(/cart\.html$/);
+    await expect(page)
+        .toHaveURL(/cart\.html$/);
 
 });
 
 
-test('TC-CHK-001: Verify successful checkout with valid customer information', async ({ page }) => {
+// Positive checkout test
+
+test(`${validData.testId}: ${validData.description}`, async ({ page }) => {
 
     // Open checkout page
     await cartPage.checkoutButton.click();
 
-    // Verify checkout page opens
-    await expect(page).toHaveURL(/checkout-step-one\.html$/);
+    await expect(page)
+        .toHaveURL(/checkout-step-one\.html$/);
 
-    // Fill customer information
+    // Fill customer information using external data
     await checkoutPage.fillCustomerInformation(
-        'Raj', 'Silva', '10100'
+        validData.firstName,
+        validData.lastName,
+        validData.postalCode
     );
 
     // Verify entered information
     await expect(checkoutPage.firstNameInput)
-        .toHaveValue('Raj');
+        .toHaveValue(validData.firstName);
 
     await expect(checkoutPage.lastNameInput)
-        .toHaveValue('Silva');
+        .toHaveValue(validData.lastName);
 
     await expect(checkoutPage.postalCodeInput)
-        .toHaveValue('10100');
+        .toHaveValue(validData.postalCode);
 
     // Click Continue
     await checkoutPage.continueButton.click();
 
     // Verify checkout overview page
-    await expect(page).toHaveURL(/checkout-step-two\.html$/);
+    await expect(page)
+        .toHaveURL(/checkout-step-two\.html$/);
 
-    // Verify the correct product
+    // Verify correct product
     await expect(checkoutPage.productName)
-        .toHaveText('Sauce Labs Backpack');
+        .toHaveText(validData.productName);
 
     // Verify product quantity
     await expect(checkoutPage.productQuantity)
-        .toHaveText('1');
+        .toHaveText(validData.quantity);
 
     // Extract price information
     const subtotal = await checkoutPage.getSubtotal();
@@ -100,73 +119,54 @@ test('TC-CHK-001: Verify successful checkout with valid customer information', a
     await checkoutPage.finishButton.click();
 
     // Verify checkout completion page
-    await expect(page).toHaveURL(/checkout-complete\.html$/);
+    await expect(page)
+        .toHaveURL(/checkout-complete\.html$/);
 
-    // Verify successful order confirmation
+    // Verify order confirmation
     await expect(checkoutPage.confirmationMessage)
-        .toHaveText('Thank you for your order!');
+        .toHaveText(validData.expectedConfirmation);
 
     // Verify shopping cart is cleared
-    await expect(productPage.cartBadge).toBeHidden();
+    await expect(productPage.cartBadge)
+        .toBeHidden();
 
 });
 
 
-test('TC-CHK-002: Verify checkout with empty first name', async ({ page }) => {
+// Data-driven negative checkout tests
 
-    // Open checkout page
-    await cartPage.checkoutButton.click();
+for (const data of checkoutData.invalidCheckouts) {
 
-    // Verify checkout information page opens
-    await expect(page).toHaveURL(/checkout-step-one\.html$/);
+    test(`${data.testId}: ${data.description}`, async ({ page }) => {
 
-    // Leave first name empty
-    await checkoutPage.fillCustomerInformation(
-        '', 'Silva', '10100'
-    );
+        // Open checkout page
+        await cartPage.checkoutButton.click();
 
-    // Click Continue
-    await checkoutPage.continueButton.click();
+        await expect(page)
+            .toHaveURL(/checkout-step-one\.html$/);
 
-    // Verify error message is visible
-    await expect(checkoutPage.errorMessage)
-        .toBeVisible();
+        // Fill customer information using external data
+        await checkoutPage.fillCustomerInformation(
+            data.firstName,
+            data.lastName,
+            data.postalCode
+        );
 
-    // Verify correct error message
-    await expect(checkoutPage.errorMessage)
-        .toHaveText('Error: First Name is required');
+        // Click Continue
+        await checkoutPage.continueButton.click();
 
-    // Verify checkout has not continued
-    await expect(page).toHaveURL(/checkout-step-one\.html$/);
+        // Verify error message is visible
+        await expect(checkoutPage.errorMessage)
+            .toBeVisible();
 
-});
+        // Verify expected error message
+        await expect(checkoutPage.errorMessage)
+            .toHaveText(data.expectedError);
 
+        // Verify checkout has not continued
+        await expect(page)
+            .toHaveURL(/checkout-step-one\.html$/);
 
-test('TC-CHK-003: Verify checkout with empty postal code', async ({ page }) => {
+    });
 
-    // Open checkout page
-    await cartPage.checkoutButton.click();
-
-    // Verify checkout information page opens
-    await expect(page).toHaveURL(/checkout-step-one\.html$/);
-
-    // Leave postal code empty
-    await checkoutPage.fillCustomerInformation(
-        'Raj', 'Silva', ''
-    );
-
-    // Click Continue
-    await checkoutPage.continueButton.click();
-
-    // Verify error message is visible
-    await expect(checkoutPage.errorMessage)
-        .toBeVisible();
-
-    // Verify correct error message
-    await expect(checkoutPage.errorMessage)
-        .toHaveText('Error: Postal Code is required');
-
-    // Verify checkout has not continued
-    await expect(page).toHaveURL(/checkout-step-one\.html$/);
-
-});
+}

@@ -1,0 +1,32 @@
+
+{
+    "validCheckout": {
+        "testId": "TC-CHK-001",
+        "description": "Verify successful checkout with valid customer information",
+        "firstName": "Raj",
+        "lastName": "Silva",
+        "postalCode": "10100",
+        "productName": "Sauce Labs Backpack",
+        "quantity": "1",
+        "expectedConfirmation": "Thank you for your order!"
+    },
+
+    "invalidCheckouts": [
+        {
+            "testId": "TC-CHK-002",
+            "description": "Verify checkout with empty first name",
+            "firstName": "",
+            "lastName": "Silva",
+            "postalCode": "10100",
+            "expectedError": "Error: First Name is required"
+        },
+        {
+            "testId": "TC-CHK-003",
+            "description": "Verify checkout with empty postal code",
+            "firstName": "Raj",
+            "lastName": "Silva",
+            "postalCode": "",
+            "expectedError": "Error: Postal Code is required"
+        }
+    ]
+}

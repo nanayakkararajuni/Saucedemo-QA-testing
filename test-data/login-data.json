@@ -1,0 +1,40 @@
+
+{
+    "validLogin": {
+        "testId": "TC-LOGIN-001",
+        "description": "Verify login with valid credentials",
+        "username": "standard_user",
+        "password": "secret_sauce"
+    },
+
+    "invalidLogins": [
+        {
+            "testId": "TC-LOGIN-002",
+            "description": "Verify login with incorrect password",
+            "username": "standard_user",
+            "password": "incorrect123",
+            "expectedError": "Username and password do not match any user in this service"
+        },
+        {
+            "testId": "TC-LOGIN-003",
+            "description": "Verify login with empty username",
+            "username": "",
+            "password": "secret_sauce",
+            "expectedError": "Username is required"
+        },
+        {
+            "testId": "TC-LOGIN-004",
+            "description": "Verify login with empty password",
+            "username": "standard_user",
+            "password": "",
+            "expectedError": "Password is required"
+        },
+        {
+            "testId": "TC-LOGIN-005",
+            "description": "Verify login with a locked-out user",
+            "username": "locked_out_user",
+            "password": "secret_sauce",
+            "expectedError": "Sorry, this user has been locked out."
+        }
+    ]
+}
