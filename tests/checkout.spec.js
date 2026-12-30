@@ -1,32 +1,16 @@
 
-import { test, expect } from '@playwright/test';
-
-import { LoginPage } from '../Pages/LoginPage.js';
-import { ProductPage } from '../Pages/ProductPage.js';
-import { CartPage } from '../Pages/CartPage.js';
-import { CheckoutPage } from '../Pages/CheckoutPage.js';
+import { test, expect } from '../fixtures/fixtures.js';
 
 import loginData from '../test-data/login-data.json';
 import checkoutData from '../test-data/checkout-data.json';
-
-
-let loginPage;
-let productPage;
-let cartPage;
-let checkoutPage;
-
 const validData = checkoutData.validCheckout;
+
 
 
 // Common setup
 
-test.beforeEach(async ({ page }) => {
 
-    // Initialize page objects
-    loginPage = new LoginPage(page);
-    productPage = new ProductPage(page);
-    cartPage = new CartPage(page);
-    checkoutPage = new CheckoutPage(page);
+test.beforeEach(async ({ page, loginPage, productPage }) => {
 
     // Open website
     await loginPage.goto();
@@ -37,8 +21,13 @@ test.beforeEach(async ({ page }) => {
         loginData.validLogin.password
     );
 
-    await expect(page)
-        .toHaveURL(/inventory\.html$/);
+    // Verify successful navigation
+    await expect(page).toHaveURL(/inventory\.html$/);
+
+    // Wait for product information
+    await expect(productPage.productList).toBeVisible();
+
+    await expect(productPage.productNames.first()).toBeVisible();
 
     // Add product to cart
     await productPage.addProductToCart(
@@ -48,15 +37,15 @@ test.beforeEach(async ({ page }) => {
     // Open shopping cart
     await productPage.shoppingCart.click();
 
-    await expect(page)
-        .toHaveURL(/cart\.html$/);
+    // Verify navigation
+    await expect(page).toHaveURL(/cart\.html$/);
 
 });
 
-
 // Positive checkout test
 
-test(`${validData.testId}: ${validData.description}`, async ({ page }) => {
+test(`${validData.testId}: ${validData.description}`,  { tag: ['@smoke', '@regression'] },
+    async ({ page, productPage, cartPage, checkoutPage }) => {
 
     // Open checkout page
     await cartPage.checkoutButton.click();
@@ -135,9 +124,13 @@ test(`${validData.testId}: ${validData.description}`, async ({ page }) => {
 
 // Data-driven negative checkout tests
 
+
+// Data-driven negative checkout tests
+
 for (const data of checkoutData.invalidCheckouts) {
 
-    test(`${data.testId}: ${data.description}`, async ({ page }) => {
+    test(`${data.testId}: ${data.description}`, { tag: '@regression' },
+        async ({ page, cartPage, checkoutPage }) => {
 
         // Open checkout page
         await cartPage.checkoutButton.click();
@@ -145,12 +138,32 @@ for (const data of checkoutData.invalidCheckouts) {
         await expect(page)
             .toHaveURL(/checkout-step-one\.html$/);
 
-        // Fill customer information using external data
+        // Verify checkout form is ready
+        await expect(checkoutPage.firstNameInput)
+            .toBeVisible();
+
+        await expect(checkoutPage.lastNameInput)
+            .toBeVisible();
+
+        await expect(checkoutPage.postalCodeInput)
+            .toBeVisible();
+
+        // Fill customer information
         await checkoutPage.fillCustomerInformation(
             data.firstName,
             data.lastName,
             data.postalCode
         );
+
+        // Verify entered customer information
+        await expect(checkoutPage.firstNameInput)
+            .toHaveValue(data.firstName);
+
+        await expect(checkoutPage.lastNameInput)
+            .toHaveValue(data.lastName);
+
+        await expect(checkoutPage.postalCodeInput)
+            .toHaveValue(data.postalCode);
 
         // Click Continue
         await checkoutPage.continueButton.click();

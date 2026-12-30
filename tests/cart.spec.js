@@ -1,29 +1,29 @@
 
-import { test, expect } from '@playwright/test';
-import { LoginPage } from '../Pages/LoginPage.js';
-import { ProductPage } from '../Pages/ProductPage.js';
-import { CartPage } from '../Pages/CartPage.js';
+import { test, expect } from '../fixtures/fixtures.js';
+import loginData from '../test-data/login-data.json';
 
-let loginPage;
-let productPage;
-let cartPage;
+test.beforeEach(async ({ page, loginPage, productPage }) => {
 
-test.beforeEach(async ({ page }) => {
-
-    loginPage = new LoginPage(page);
-    productPage = new ProductPage(page);
-    cartPage = new CartPage(page);
-
+    // Open website
     await loginPage.goto();
-    await loginPage.login('standard_user', 'secret_sauce');
 
-    // Verify successful login
+    // Login using external JSON data
+    await loginPage.login(
+        loginData.validLogin.username,
+        loginData.validLogin.password
+    );
+
+    // Verify successful navigation
     await expect(page).toHaveURL(/inventory\.html$/);
+
+    // Wait for products to become available
+    await expect(productPage.productList).toBeVisible();
+
+    await expect(productPage.productNames.first()).toBeVisible();
 
 });
 
-test('TC-CART-001: Verify adding a product to the cart', async ({ page }) => {
-
+test('TC-CART-001: Verify adding a product to the cart', { tag: ['@smoke', '@regression'] }, async ({ page, productPage, cartPage }) => {
     // Add the product to the cart
     await productPage.addProductToCart('Sauce Labs Backpack');
 
@@ -51,7 +51,7 @@ test('TC-CART-001: Verify adding a product to the cart', async ({ page }) => {
 });
 
 
-test('TC-CART-002: Verify removing a product from the cart', async ({ page }) => {
+test('TC-CART-002: Verify removing a product from the cart',{ tag: '@regression' }, async ({ page, productPage, cartPage }) => {
 
     // Add the product to the cart
     await productPage.addProductToCart('Sauce Labs Backpack');
@@ -81,7 +81,7 @@ test('TC-CART-002: Verify removing a product from the cart', async ({ page }) =>
 });
 
 
-test('TC-CART-003: Verify adding two different products to the cart', async ({ page }) => {
+test('TC-CART-003: Verify adding two different products to the cart',{ tag: '@regression' }, async ({ page, productPage, cartPage }) => {
 
     // Add the first product
     await productPage.addProductToCart('Sauce Labs Backpack');

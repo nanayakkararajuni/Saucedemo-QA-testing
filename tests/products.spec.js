@@ -1,42 +1,49 @@
 
+import { test, expect } from '../fixtures/fixtures.js';
+import loginData from '../test-data/login-data.json';
 
 
-import { test, expect } from '@playwright/test';
-import { LoginPage } from '../Pages/LoginPage.js';
-import { ProductPage } from '../Pages/ProductPage.js';
+// Common setup
 
-let loginPage;
-let productPage;
 
-test.beforeEach(async ({ page }) => {
-
-  
-  productPage = new ProductPage(page);
-  loginPage = new LoginPage(page);
-
+test.beforeEach(async ({ page, loginPage, productPage }) => {
 
     await loginPage.goto();
-await loginPage.login('standard_user', 'secret_sauce');
 
-    // Verify product prices are available
-    await expect(productPage.productPrices.first())
-        .toBeVisible();
+    await loginPage.login(
+        loginData.validLogin.username,
+        loginData.validLogin.password
+    );
+
+    // Verify navigation to inventory
+    await expect(page).toHaveURL(/inventory\.html$/);
+
+    // Wait for product information to render
+    await expect(productPage.productList).toBeVisible();
+
+    await expect(productPage.productNames.first()).toBeVisible();
+
+    await expect(productPage.productPrices.first()).toBeVisible();
 
 });
 
-test('TC-PROD-001: Verify products are displayed after successful login', async ({ page }) => {
+
+// TC-PROD-001
+
+test('TC-PROD-001: Verify products are displayed after successful login',  { tag: ['@smoke', '@regression'] },async ({ page, productPage }) => {
 
     // Verify navigation to Products page
-    await expect(page).toHaveURL(/inventory.html$/);
+    await expect(page).toHaveURL(/inventory\.html$/);
 
     // Verify product listing is visible
     await expect(productPage.productList).toBeVisible();
 
     // Locate all products
-    const products =productPage.products;
+    const products = productPage.products;
 
     // Verify products are available
     const productCount = await products.count();
+
     expect(productCount).toBeGreaterThan(0);
 
     // Verify each product's details
@@ -44,28 +51,38 @@ test('TC-PROD-001: Verify products are displayed after successful login', async 
 
         const product = products.nth(i);
 
-        await expect(product.locator(productPage.productNames)).toBeVisible();
+        await expect(
+            product.locator(productPage.productNames)
+        ).toBeVisible();
 
-        await expect(product.locator(productPage.productDescriptions)).toBeVisible();
+        await expect(
+            product.locator(productPage.productDescriptions)
+        ).toBeVisible();
 
-        await expect(product.locator(productPage.productPrices)).toBeVisible();
+        await expect(
+            product.locator(productPage.productPrices)
+        ).toBeVisible();
 
-        await expect(product.locator(productPage.image)).toBeVisible();
+        await expect(
+            product.locator(productPage.image)
+        ).toBeVisible();
 
-        await expect(product.getByRole('button', { name: 'Add to cart' })).toBeVisible();
+        await expect(
+            product.getByRole('button', { name: 'Add to cart' })
+        ).toBeVisible();
 
     }
 
 });
 
 
+// TC-PROD-002
 
-
-
-test('TC-PROD-002: Verify product sorting by price (Low to High)', async () => {
+test('TC-PROD-002: Verify product sorting by price (Low to High)',  { tag: '@regression' },async ({ productPage }) => {
 
     // Get product names and prices before sorting
     const originalNames = await productPage.getProductNames();
+
     const originalPrices = await productPage.getProductPrices();
 
     expect(originalPrices.length).toBeGreaterThan(0);
@@ -74,7 +91,8 @@ test('TC-PROD-002: Verify product sorting by price (Low to High)', async () => {
     await productPage.sortProducts('lohi');
 
     // Verify selected option
-    await expect(productPage.sortDropdown).toHaveValue('lohi');
+    await expect(productPage.sortDropdown)
+        .toHaveValue('lohi');
 
     // Create the expected sorted array
     const expectedPrices = [...originalPrices]
@@ -92,12 +110,13 @@ test('TC-PROD-002: Verify product sorting by price (Low to High)', async () => {
 });
 
 
+// TC-PROD-003
 
-
-test('TC-PROD-003: Verify product sorting by price (High to Low)', async () => {
+test('TC-PROD-003: Verify product sorting by price (High to Low)',  { tag: '@regression' },async ({ productPage }) => {
 
     // Get product names and prices before sorting
     const originalNames = await productPage.getProductNames();
+
     const originalPrices = await productPage.getProductPrices();
 
     // Verify products are available
@@ -106,8 +125,9 @@ test('TC-PROD-003: Verify product sorting by price (High to Low)', async () => {
     // Select Price (high to low)
     await productPage.sortProducts('hilo');
 
-    // Verify the selected dropdown option
-    await expect(productPage.sortDropdown).toHaveValue('hilo');
+    // Verify selected dropdown option
+    await expect(productPage.sortDropdown)
+        .toHaveValue('hilo');
 
     // Create the expected descending price array
     const expectedPrices = [...originalPrices]
@@ -126,21 +146,21 @@ test('TC-PROD-003: Verify product sorting by price (High to Low)', async () => {
 });
 
 
+// TC-PROD-004
 
-
-
-test('TC-PROD-004: Verify product details open correctly', async ({ page }) => {
+test('TC-PROD-004: Verify product details open correctly',  { tag: '@regression' },async ({ page, productPage }) => {
 
     // Locate Sauce Labs Backpack
-      const product = productPage.getProduct('Sauce Labs Backpack');
+    const product = productPage.getProduct('Sauce Labs Backpack');
 
     await expect(product).toHaveCount(1);
+
     await expect(product).toBeVisible();
 
     // Store original product name
-   const originalName = await product
-    .locator(productPage.productNames)
-    .textContent();
+    const originalName = await product
+        .locator(productPage.productNames)
+        .textContent();
 
     // Store original product description
     const originalDescription = await product
@@ -148,9 +168,9 @@ test('TC-PROD-004: Verify product details open correctly', async ({ page }) => {
         .textContent();
 
     // Store original product price
-  const originalPrice = await product
-    .locator(productPage.productPrices)
-    .textContent();
+    const originalPrice = await product
+        .locator(productPage.productPrices)
+        .textContent();
 
     // Store original product image source
     const originalImage = await product
@@ -158,7 +178,7 @@ test('TC-PROD-004: Verify product details open correctly', async ({ page }) => {
         .getAttribute('src');
 
     // Click the product name
-    await product.locator(productPage.productNames).click()
+    await product.locator(productPage.productNames).click();
 
     // Verify navigation to product details page
     await expect(page).toHaveURL(/inventory-item\.html/);
@@ -173,7 +193,7 @@ test('TC-PROD-004: Verify product details open correctly', async ({ page }) => {
 
     // Verify product price
     await expect(productPage.detailsPrice)
-        .toHaveText(originalPrice)
+        .toHaveText(originalPrice);
 
     // Verify product image
     const detailsImage = productPage.detailsImage;

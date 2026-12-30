@@ -1,24 +1,14 @@
 
 // @ts-check
 
-import { test, expect } from '@playwright/test';
-import { LoginPage } from '../Pages/LoginPage.js';
+import { test, expect } from '../fixtures/fixtures.js';
 import loginData from '../test-data/login-data.json';
 
 
 test.describe('Login Module', () => {
 
-    /**
-     * @type {LoginPage}
-     */
-    let loginPage;
-
-
-    // Common setup for every test
-
-    test.beforeEach(async ({ page }) => {
-
-        loginPage = new LoginPage(page);
+    // Common setup
+    test.beforeEach(async ({ loginPage }) => {
 
         await loginPage.goto();
 
@@ -27,9 +17,8 @@ test.describe('Login Module', () => {
 
     // Positive login test
 
-    test(`${loginData.validLogin.testId}: ${loginData.validLogin.description}`, async ({ page }) => {
+    test(`${loginData.validLogin.testId}: ${loginData.validLogin.description}`, { tag: ['@smoke', '@regression'] }, async ({ page, loginPage }) => {
 
-        // Login using external test data
         await loginPage.login(
             loginData.validLogin.username,
             loginData.validLogin.password
@@ -37,7 +26,7 @@ test.describe('Login Module', () => {
 
         // Verify successful login
         await expect(page)
-            .toHaveURL('https://www.saucedemo.com/inventory.html');
+            .toHaveURL('/inventory.html');
 
         // Verify Products page is visible
         await expect(page.getByText('Products', {
@@ -51,7 +40,7 @@ test.describe('Login Module', () => {
 
     for (const data of loginData.invalidLogins) {
 
-        test(`${data.testId}: ${data.description}`, async ({ page }) => {
+        test(`${data.testId}: ${data.description}`,  { tag: '@regression' }, async ({ page, loginPage }) => {
 
             // Login using external test data
             await loginPage.login(
@@ -69,7 +58,7 @@ test.describe('Login Module', () => {
 
             // Verify user remains on login page
             await expect(page)
-                .toHaveURL('https://www.saucedemo.com/');
+                .toHaveURL('/');
 
         });
 

@@ -379,5 +379,39 @@ The repository also contains manual test cases, defect reports and supporting te
 
 ---
 
+
+## Advanced Playwright Features
+
+- Custom reusable fixtures
+- Test isolation
+- Parallel test execution
+- Cross-browser stability testing
+- Trace Viewer debugging
+- Smoke and regression test suites
+- Environment-based URL configuration
+
+## Test Execution Commands
+
+### Smoke Testing
+
+npx playwright test --grep "@smoke"
+
+### Regression Testing
+
+npx playwright test --grep "@regression"
+
+### Parallel Execution
+
+npx playwright test --workers=4
+
+### View HTML Report
+
+npx playwright show-report
+
+## Advanced Automation Documentation
+
+- [Advanced Playwright Implementation Report](Automation-testing/advanced-playwright-report.md)
+
+
 *This project is developed for learning and demonstrating practical Software Quality Assurance skills for QA internship opportunities.*
 
