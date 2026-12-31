@@ -6,7 +6,7 @@ import { test as base } from '@playwright/test';
 import { LoginPage } from '../Pages/LoginPage.js';
 import { ProductPage } from '../Pages/ProductPage.js';
 import { CartPage } from '../Pages/CartPage.js';
-import { CheckoutPage } from '../Pages/CheckoutPage.js';
+import { CheckoutPage } from '../Pages/CheckOutPage.js';
 
 
 /**
