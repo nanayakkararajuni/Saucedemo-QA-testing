@@ -445,3 +445,4 @@ targeting the main branch.
 
 *This project is developed for learning and demonstrating practical Software Quality Assurance skills for QA internship opportunities.*
 
+[![SauceDemo QA CI](https://github.com/nanayakkararajuni/Saucedemo-QA-testing/actions/workflows/playwright.yml/badge.svg)](https://github.com/nanayakkararajuni/Saucedemo-QA-testing/actions/workflows/playwright.yml)
