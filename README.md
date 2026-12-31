@@ -413,5 +413,35 @@ npx playwright show-report
 - [Advanced Playwright Implementation Report](Automation-testing/advanced-playwright-report.md)
 
 
+
+## Continuous Integration — GitHub Actions
+
+The automation framework is integrated with GitHub Actions
+to automatically execute tests on pushes and pull requests
+targeting the main branch.
+
+### CI Features
+
+- Automated smoke and regression testing
+- Ubuntu-based GitHub-hosted runner
+- Node.js environment configuration
+- Cross-browser testing
+- Environment-based URL configuration
+- Separate HTML report artifacts
+- Failure investigation and debugging
+- Dynamic CI status badge
+
+### CI Execution Results
+
+| Test Suite | Executions | Passed | Pass Rate |
+|---|---:|---:|---:|
+| Smoke | 12 | 12 | 100% |
+| Regression | 45 | 45 | 100% |
+
+### CI Documentation
+
+[CI Implementation Report](Automation-testing/ci-implementation-report.md)
+
+
 *This project is developed for learning and demonstrating practical Software Quality Assurance skills for QA internship opportunities.*
 
