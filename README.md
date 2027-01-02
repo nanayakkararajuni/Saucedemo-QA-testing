@@ -439,8 +439,13 @@ targeting the main branch.
 | Regression | 45 | 45 | 100% |
 
 ### CI Documentation
+## Automation Testing Documentation
 
-[CI Implementation Report](Automation-testing/ci-implementation-report.md)
+- [Cross-Browser Testing Report](Automation-testing/cross-browser-test-execution-report.md)
+- [POM Implementation Report](Automation-testing/pom-implementation-report.md)
+- [DDT Implementation Report](Automation-testing/ddt-implementation-report.md)
+- [Advanced Playwright Report](Automation-testing/advanced-playwright-report.md)
+- [CI Implementation Report](Automation-testing/ci-implementation-report.md)
 
 
 *This project is developed for learning and demonstrating practical Software Quality Assurance skills for QA internship opportunities.*
